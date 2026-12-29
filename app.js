@@ -44,7 +44,7 @@ function chg(x, kind, second, digits) {
 }
 function txt(t) {
   if (t == null) return []; t = String(typeof t === 'object' ? JSON.stringify(t) : t);
-  var out = [], last = 0, m, re = /(^|[\s(])([+\-\u2212]?\$?\d[\d,.]*\d%?|[+\-\u2212]?\$?\d%?)/g;
+  var out = [], last = 0, m, re = /(^|[\s(])([+\-\u2212]?\$?\d[\d,.:]*\d%?|[+\-\u2212]?\$?\d%?)/g;
   while ((m = re.exec(t))) { var at = m.index + m[1].length; out.push(t.slice(last, at), h('span', { 'class': 'x', dir: 'ltr' }, m[2].replace(/^-/, MINUS))); last = at + m[2].length; }
   out.push(t.slice(last)); return out;
 }
@@ -234,7 +234,7 @@ function hits(o, full) {
       h('p', { 'class': 'soft' }, 'אחוז הצלחה גבוה לא מספיק: ככל שהמחיר ששולם גבוה יותר, צריך לצדוק יותר פעמים כדי להרוויח.')]];
 }
 function setCode(text) { var m = /(?:^|#c=)([A-Za-z0-9-]{20,64}\.[A-Za-z0-9_-]{43})\s*$/.exec(String(text || '').trim()); if (!m) return false; if (m[1] !== keep('code')) forget(); keep('code', m[1]); return true; }
-function forget() { ['code', 'last', 'seen'].forEach(function (k) { keep(k, null); }); S.d = null; S.sig = ''; S.seen = {}; S.problem = ''; }
+function forget() { ['code', 'last', 'seen', 'seenlive'].forEach(function (k) { keep(k, null); }); S.d = null; S.sig = ''; S.seen = {}; S.problem = ''; }
 function connectForm() {
   var has = keep('code');
   function save(e) { e.preventDefault(); if (setCode(S.code)) { S.code = ''; S.codeMsg = 'הקוד נשמר. מחפשים נתונים.'; load(); } else S.codeMsg = 'הקוד לא שלם. צריך להדביק את כל הקוד או את כל הקישור.'; render(); }
@@ -257,11 +257,17 @@ function goal(d) {
   var x = num(d.total.weekPct) || 0, k = Math.max(0, Math.min(1, x / w));
   return h('div', { 'class': 'goal' }, h('p', null, h('span', null, 'יעד לשבוע ', pct(w)), h('span', { 'class': 'soft' }, x >= w ? 'הושג' : x <= 0 ? 'עוד לא התקדם' : ['עברנו ', pct(k * 100, 0), ' מהדרך'])), h('div', { 'class': 'track', 'aria-hidden': 'true' }, h('i', { style: 'width:' + k * 100 + '%' })));
 }
+function fastBox(d) {
+  var f = d.fast; if (!f || num(f.closed) == null) return null; var n = num(f.closed), last = objs(f.last);
+  return [h('h2', { style: 'margin-top:34px' }, 'מסחר מהיר'), h('p', { 'class': 'soft' }, 'קונים ומוכרים תוך דקות על כיוון המחיר של מטבעות ב-15 הדקות הקרובות.'), clean(f.round_he) && h('p', { style: 'margin-top:8px' }, txt(clean(f.round_he))),
+    n ? facts([['עסקאות שנסגרו', count(n)], ['הסתיימו ברווח', rate(num(f.gainedPct))], ['רווח ממוצע', money(num(f.avgWin))], ['הפסד ממוצע', money(num(f.avgLoss))], ['זמן החזקה ממוצע', clean(f.held_he)]]) : h('p', { 'class': 'soft' }, 'עוד לא נסגרה עסקה.'),
+    last.length > 0 && h('ul', { 'class': 'rows' }, last.map(function (t) { return h('li', null, h('div', { 'class': 'prob' }, h('span', null, clean(t.name_he)), h('b', { 'class': num(t.pnl) < 0 ? 'down' : 'up' }, h('bdi', { dir: 'ltr' }, (num(t.pnl) < 0 ? '\u2212$' : '+$') + Math.abs(num(t.pnl)).toFixed(2)))), h('div', { 'class': 'soft' }, clean(t.what_he))); }))];
+}
 function home(d) {
   var pos = byValue(d.positions), max = num(d.maxPositions);
   return h('main', { 'class': 'home' }, h('h1', { 'class': 'sr', tabindex: '-1' }, 'בית'), h('div', { 'class': 'full' }, warnings(), d.total.halted === true && h('div', { 'class': 'note bad' }, h('strong', null, 'התיק נעצר'), h('p', null, 'הוא ירד מתחת לגבול שנקבע, ולכן לא ייפתחו תחזיות חדשות עד שתחליטו להמשיך.'), clean(d.total.why_he) && h('p', { 'class': 'soft', style: 'margin-top:6px' }, txt(clean(d.total.why_he))))),
     h('section', null, valueBlock(function () { return { equity: num(d.total.equity), dayPct: d.total.dayPct, weekPct: d.total.weekPct, curve: d.curve, start: d.start }; }, h('div', { 'class': 'label' }, h('span', { 'class': 'soft' }, 'שווי התיק'), freshness()), 210), goal(d),
-      h('h2', { style: 'margin-top:34px' }, 'אחוז הצלחה'), hits(d.stats), num(d.stats.decided) > 0 && h('a', { 'class': 'go', href: '#data/hits', 'data-key': 'hits' }, 'לכל הפרטים')),
+      fastBox(d), h('h2', { style: 'margin-top:34px' }, 'אחוז הצלחה'), hits(d.stats), num(d.stats.decided) > 0 && h('a', { 'class': 'go', href: '#data/hits', 'data-key': 'hits' }, 'לכל הפרטים')),
     h('aside', null, h('h2', { 'class': 'prob' }, 'תחזיות פתוחות', h('span', { 'class': 'cap' }, max ? pos.length + ' מתוך ' + max : String(pos.length))), limited('pos', pos, 5, function (p) { return position(p); }, num(d.stats.openPositions) === 0 ? 'אין כרגע תחזיות פתוחות. כל הכסף במזומן.' : 'אין כרגע תחזיות פתוחות להצגה.', 'להציג את כל ' + pos.length + ' התחזיות')));
 }
 function manager(d) {
@@ -390,7 +396,7 @@ function render(nav) {
   else view = r.tab === 'agents' ? (r.id ? agent(d, r.id) : agents(d)) : r.tab === 'market' ? marketView(d) : r.tab === 'data' ? dataView(d) : home(d);
   root.replaceChildren(); add(root, [S.update && h('button', { type: 'button', 'class': 'update', 'data-key': 'update', onclick: function () { S.go = true; S.update.postMessage('go'); } }, 'עדכון מוכן. לחיצה תפעיל אותו'), SAMPLE && h('div', { 'class': 'sample' }, 'נתוני דוגמה'),
     h('header', { 'class': 'top' }, h('div', { 'class': 'brand', dir: 'ltr' }, logo(), h('span', null, 'Coffer ', h('span', null, 'Predict'))), h('span', { 'class': 'pretend' }, 'כסף דמיוני')),
-    h('nav', { 'class': 'tabs', 'aria-label': 'ראשי' }, TABS.map(function (t) { return h('a', { href: '#' + t[0], 'data-key': 'tab-' + t[0], 'aria-current': r.tab === t[0] ? 'page' : null }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: t[2] })), t[1]); })), view]);
+    h('nav', { 'class': 'tabs', 'aria-label': 'ראשי' }, !DISK && h('a', { href: './', 'data-key': 'tab-live' }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: 'M3 13h4l3-8 4 14 3-6h4' })), 'חי'), TABS.map(function (t) { return h('a', { href: '#' + t[0], 'data-key': 'tab-' + t[0], 'aria-current': r.tab === t[0] ? 'page' : null }, s('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { d: t[2] })), t[1]); })), view]);
   tick();
   if (nav) { scrollTo(0, 0); var t = r.tab === 'data' && r.id === 'hits' && document.getElementById('hits'); if (t) t.scrollIntoView(); else t = root.querySelector('h1'); if (t) t.focus({ preventScroll: true }); }
   else { scrollTo(0, y); if (f) { var e = Array.prototype.find.call(root.querySelectorAll('[data-key]'), function (q) { return q.getAttribute('data-key') === f; }); if (e) e.focus({ preventScroll: true }); } }
@@ -424,8 +430,9 @@ function unseal(text, code) {
   }).then(function (k) { return Promise.all([C.sign('HMAC', k, enc.encode('enc')), C.sign('HMAC', k, enc.encode('mac'))]); })
     .then(function (k) { return C.importKey('raw', k[1], H, false, ['verify']).then(function (m) { return C.verify('HMAC', m, mac, all); }).then(function (ok) { if (!ok) throw no('signature'); return C.importKey('raw', k[0], 'AES-CBC', false, ['decrypt']); }); })
     .then(function (k) { return C.decrypt({ name: 'AES-CBC', iv: iv }, k, ct); })
-    .then(function (p) { var raw; try { raw = JSON.parse(new TextDecoder().decode(p)); } catch (e) { throw no('content'); } if (!raw || raw.app !== APP || ts(raw.updated) == null) throw no('content'); return raw; });
+    .then(unzip).then(function (p) { var raw; try { raw = JSON.parse(new TextDecoder().decode(p)); if (raw && raw.data) raw = raw.data; } catch (e) { throw no('content'); } if (!raw || raw.app !== APP || ts(raw.updated) == null) throw no('content'); return raw; });
 }
+function unzip(p) { var u = new Uint8Array(p); return u[0] === 31 && u[1] === 139 ? new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : p; }
 var polling = false;
 function channel() {
   var c = keep('code'); if (!c || !CODE.test(c)) return S.d || failed('nochannel'); if (polling || S.reading) return; polling = true;

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="he" dir="rtl" data-app="predict" data-v="14b8ed47">
+<html data-app="predict" data-v="21d35a21" lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://ntfy.sh; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://ntfy.sh https://data-api.binance.vision wss://data-stream.binance.vision; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,15 +14,70 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
 <meta name="referrer" content="no-referrer">
-<title>Coffer Predict</title>
+<title>Coffer Predict, חי</title>
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&amp;family=IBM+Plex+Sans+Hebrew:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="floor.css">
 </head>
 <body>
-<div id="app"><noscript>כדי לראות את הנתונים צריך להפעיל JavaScript בדפדפן.</noscript></div>
+<button id="fresher" type="button" hidden>עדכון מוכן. לחיצה תפעיל אותו</button>
+<header class="top">
+  <div class="brand"><i id="mark"></i><span>Coffer <b>Predict</b></span></div>
+  <span class="pretend">כסף דמיוני, מחירים אמיתיים</span>
+  <div class="tools">
+    <span id="pulse" class="pulse" role="status"><i></i><span>מתחבר</span></span>
+    <button id="sound" type="button" aria-pressed="false">צלילים כבויים</button>
+  </div>
+</header>
+<div id="gate" hidden></div>
+<nav class="tabs" aria-label="ראשי"><a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h4l3-8 4 14 3-6h4"/></svg>חי</a><a href="app.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v10h12V10"/></svg>בית</a><a href="app.html#agents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20c.6-4 3.3-6 7-6s6.4 2 7 6"/></svg>סוכנים</a><a href="app.html#market"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 15l4-4 3 2 5-6"/></svg>שוק</a><a href="app.html#data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>נתונים</a></nav>
+<main>
+  <section id="race" aria-labelledby="q">
+    <div class="head">
+      <div class="ask"><h1 id="q">טוען את המרוץ</h1><p id="dist" class="dist"></p></div>
+      <div class="clock"><b id="left" class="n">--:--</b><span id="leftWord">עד התשובה</span></div>
+    </div>
+    <div id="stage" class="stage" role="img" aria-label="המחיר מול היעד"><canvas></canvas><div id="toast" aria-live="polite"></div></div>
+    <div class="odds"><span id="oy"></span><div class="bar"><i id="ob"></i></div><span id="on"></span></div>
+    <div id="mine" class="mine"></div>
+    <p id="fresh" class="soft"></p>
+    <div class="laneshead"><h2>שמונה מרוצים, כל רבע שעה מחדש</h2><button id="auto" type="button" aria-pressed="true">עוקב אחרי הבוט</button></div>
+    <div id="lanes" class="lanes"></div>
+  </section>
+  <section id="tapebox" aria-labelledby="th">
+    <h2 id="th">מה קורה עכשיו</h2>
+    <p id="rate" class="soft"></p>
+    <div class="chips" id="tapef" role="group" aria-label="סינון"><button type="button" data-f="all" aria-pressed="true">הכול</button><button type="button" data-f="res" aria-pressed="false">רק תוצאות</button><button type="button" data-f="main" aria-pressed="false">התיק הראשי</button></div>
+    <ul id="tape"></ul>
+  </section>
+  <section id="money" aria-labelledby="mh">
+    <h2 id="mh">התיק הראשי</h2>
+    <p class="big"><span id="eq" class="n">$0.00</span></p>
+    <p id="eqs" class="soft"></p>
+    <div id="curve" class="curve"><canvas></canvas></div>
+    <dl id="facts"></dl>
+  </section>
+  <section id="arena" aria-labelledby="ah">
+    <h2 id="ah">תחרות השיטות</h2>
+    <p class="soft">לכל שיטה 1,000 דולר דמיוניים משלה. לחיצה פותחת פרטים.</p>
+    <ul id="rows"></ul>
+    <button id="more" type="button" class="link">להציג את כל השיטות</button>
+  </section>
+  <section id="skybox" aria-labelledby="sh">
+    <h2 id="sh">כל התחזיות הפתוחות</h2>
+    <p class="soft" id="skyt"></p>
+    <div class="chips" id="cats" role="group" aria-label="תחום"></div>
+    <div id="sky" class="sky"><canvas></canvas><div id="tip" hidden></div></div>
+    <p class="legend"><span><i class="up"></i>שווה יותר ממה ששילמנו</span><span><i class="down"></i>שווה פחות</span><span><i class="flat"></i>בלי שינוי</span><span>נקודה גדולה: יותר כסף</span></p>
+  </section>
+</main>
+<dialog id="story" aria-labelledby="st"><form method="dialog"><button aria-label="סגירה" class="x">סגירה</button></form><div id="storyin"></div></dialog>
+<noscript>כדי לראות את המסך החי צריך להפעיל JavaScript בדפדפן.</noscript>
 <script src="mark.js"></script>
-<script src="app.js"></script>
+<script src="words.js"></script>
+<script src="link.js"></script>
+<script src="floor.js"></script>
 </body>
 </html>
