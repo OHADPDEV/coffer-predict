@@ -1,4 +1,4 @@
-var PRE = 'coffer-predict-', CACHE = PRE + '21d35a21', FILES = ["./","./app.html","./floor.css","./floor.js","./words.js","./link.js","./app.css","./app.js","./mark.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable.png","./icon-180.png"];
+var PRE = 'coffer-predict-', CACHE = PRE + '96ae00dc', FILES = ["./","./app.html","./floor.css","./floor.js","./words.js","./link.js","./app.css","./app.js","./mark.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable.png","./icon-180.png"];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); })); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf(PRE) === 0 && n !== CACHE; }).map(function (n) { return caches.delete(n); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('message', function (e) { if (e.data === 'go') self.skipWaiting(); });
